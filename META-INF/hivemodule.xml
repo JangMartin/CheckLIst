@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module id="com.nextedy.polarion.checklist" version="1.0.0">
+	<service-point id="checklistService"
+		interface="com.nextedy.polarion.checklist.IChecklistService"
+		visibility="public">
+		<invoke-factory>
+			<construct class="com.nextedy.polarion.checklist.internal.ChecklistService">				
+			</construct>
+		</invoke-factory>
+	</service-point>
+	
+	<contribution configuration-id="com.polarion.alm.richpages.velocityContext">
+		<item key="checklistService"	value="service:checklistService" />		
+	</contribution>
+	
+	<contribution configuration-id="com.polarion.alm.wiki.renderingContext">
+		<item key="checklistService"	value="service:checklistService" />		
+	</contribution>
+	
+	<!-- service-point id="sammNavigationExtender"
+		interface="com.polarion.alm.ui.server.navigation.NavigationExtender">
+		<invoke-factory>
+			<construct
+				class="com.nextedy.polarion.samm.internal.SAMMNavigationExtender" />
+		</invoke-factory>
+	</service-point>
+
+	<contribution
+		configuration-id="com.polarion.xray.webui.customNavigationExtenders">
+		<extenders extender="sammNavigationExtender" />
+	</contribution-->
+	
+	<contribution configuration-id="com.polarion.alm.tracker.workflow.functions">
+		<function name="ChecklistFailIfMandatoryUnchecked"
+			clazz="com.nextedy.polarion.checklist.wf.ChecklistFailIfMandatoryUnchecked" prototype="*">
+			<parameter name="checklist" id="checklist" />
+		</function>
+	</contribution>
+	<contribution configuration-id="com.polarion.alm.tracker.workflow.functions">
+		<function name="ChecklistFailIfAnyUnchecked"
+			clazz="com.nextedy.polarion.checklist.wf.ChecklistFailIfAnyUnchecked" prototype="*">
+			<parameter name="checklist" id="checklist" />
+		</function>
+	</contribution>
+	<contribution configuration-id="com.polarion.alm.tracker.workflow.functions">
+		<function name="ChecklistUncheckAll"
+			clazz="com.nextedy.polarion.checklist.wf.ChecklistUncheckAll" prototype="*">
+			<parameter name="checklist" id="checklist" />
+		</function>
+	</contribution>
+    <contribution configuration-id="com.polarion.alm.tracker.workflow.functions">
+        <function name="ChecklistResetToTemplate"
+            clazz="com.nextedy.polarion.checklist.wf.ChecklistResetToTemplate" prototype="*">
+            <parameter name="checklist" id="checklist" />
+        </function>
+    </contribution>
+    <contribution configuration-id="com.polarion.alm.tracker.workflow.functions">
+		<function name="ChecklistApplyTemplate"
+			clazz="com.nextedy.polarion.checklist.wf.ChecklistApplyTemplate" prototype="*">
+			<parameter name="checklist" id="checklist" />
+		</function>
+	</contribution>
+    <contribution
+		configuration-id="com.polarion.alm.tracker.workflow.conditions">
+		<condition name="ChecklistAllChecked"
+			clazz="com.nextedy.polarion.checklist.wf.ChecklistAllChecked" prototype="*">
+		</condition>
+	</contribution>	
+	<contribution
+		configuration-id="com.polarion.alm.tracker.workflow.conditions">
+		<condition name="ChecklistMandatoryChecked"
+			clazz="com.nextedy.polarion.checklist.wf.ChecklistMandatoryChecked" prototype="*">
+		</condition>
+	</contribution>
+
+
+    <service-point id="chlInterceptorFactory"
+		interface="org.apache.hivemind.ServiceInterceptorFactory" visibility="private">
+		<invoke-factory>
+			<construct class="com.nextedy.polarion.checklist.internal.hook.DSInterceptorFactory">
+			</construct>
+		</invoke-factory>
+	</service-point>
+
+	<service-point id="chlFactoryInterceptorFactory"
+		visibility="private" interface="org.apache.hivemind.ServiceInterceptorFactory">
+		<invoke-factory>
+			<construct
+				class="com.nextedy.polarion.checklist.internal.hook.WorkItemFactoryInterceptorFactory">
+				<service>com.polarion.platform.persistence.dataservice.dataService</service>
+			</construct>
+		</invoke-factory>
+	</service-point>
+
+	<implementation service-id="com.polarion.platform.persistence.dataservice.dataService">
+		<interceptor service-id="chlInterceptorFactory" />
+	</implementation>
+	<implementation
+		service-id="com.polarion.platform.alm.tracker.workitemFactory">
+		<interceptor service-id="chlFactoryInterceptorFactory" />
+	</implementation>	
+	
+	<contribution
+		configuration-id="com.polarion.xray.webui.administrationPageExtenders">
+		<extender id="checklist_setup" parentNodeId="checklist" name="Setup"
+			parentNodeName="Nextedy CHECKLIST"
+			parentNodeIconUrl="/polarion/icons/default/topicIcons/App_104-index-cards.png"
+			iconUrl="/polarion/icons/default/topicIconsSmall/App_104-index-cards.png"
+			pageUrl="/polarion/nxchecklist/admin/ui/setup?scope=$scope$"
+			projectScope="true" projectGroupScope="true" repositoryScope="true" />
+	</contribution>
+	<contribution
+		configuration-id="com.polarion.xray.webui.administrationPageExtenders">
+		<extender id="checklist_license" parentNodeId="checklist" name="License"
+			parentNodeName="Nextedy CHECKLIST"
+			parentNodeIconUrl="/polarion/icons/default/topicIcons/App_104-index-cards.png"
+			iconUrl="/polarion/icons/default/topicIconsSmall/App_104-index-cards.png"
+			pageUrl="/polarion/nxchecklist/admin/ui/license?scope=$scope$"
+			projectScope="true" projectGroupScope="true" repositoryScope="true" />
+	</contribution>
+
+</module>
